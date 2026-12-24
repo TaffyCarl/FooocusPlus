@@ -338,6 +338,35 @@ with common.GRADIO_ROOT:
                                 container=False, visible=True,
                                 elem_id='preset_info')
 
+                # Sinultimata Current Style display
+                def format_current_styles(selected_styles):
+                    from html import escape
+
+                    styles = selected_styles or []
+                    additional = [
+                        s for s in styles if s != "Fooocus V2"
+                    ]
+
+                    names = escape(", ".join(styles) or "None")
+
+                    if not additional:
+                        return (
+                            '<div style="text-align:center;"><b>Current Style:</b> '
+                            f'<b style="color:#FFD700;">{names}'
+                            ' — DID YOU CHECK YOUR STYLE?</b></div>'
+                        )
+
+                    return (
+                        '<div style="text-align:center;"><b>Current Style:</b> '
+                        f'<b style="color:#4CAF50;">{names}</b></div>'
+                    )
+
+                current_style_info = gr.Markdown(
+                    value=format_current_styles(config.default_styles),
+                    container=False,
+                    visible=True,
+                    elem_id="current_style_info")
+
             with gr.Group(visible=False, elem_classes='toolbox') as image_toolbox:
                 image_tools_box_title = gr.Markdown('<b>Toolbox</b>', visible=True)
 
@@ -5614,6 +5643,15 @@ with common.GRADIO_ROOT:
         fn=update_substyle_visibility,
         inputs=style_selections,
         outputs=v2_substyle,
+        queue=False,
+        show_progress=False
+    )
+
+    # Sinultimata Current Style event handler
+    style_selections.change(
+        fn=format_current_styles,
+        inputs=style_selections,
+        outputs=current_style_info,
         queue=False,
         show_progress=False
     )
